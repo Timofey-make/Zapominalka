@@ -1,0 +1,16 @@
+﻿[project]
+name = "zapominalka"
+version = "1.0.0"
+description = "Тренажёр слов методом диктанта с интервальным повторением (Flet, Desktop + Android)"
+requires-python = ">=3.10"
+dependencies = [
+  "flet>=0.24.0",
+]
+
+[tool.flet]
+org = "com.vibecoding"
+product = "Zapominalka"
+company = "Vibe Coding"
+copyright = "Copyright (C) 2026"
+app.module = "main"
+app.path = "."
