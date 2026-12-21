@@ -99,8 +99,8 @@ lernen = учить
 
 ```bash
 # 1. Клонировать репозиторий
-git clone <URL_ВАШЕГО_РЕПОЗИТОРИЯ>
-cd zapominalka
+git clone https://github.com/Timofey-make/Zapominalka.git
+cd Zapominalka
 
 # 2. (Опционально) создать виртуальное окружение
 python -m venv .venv
