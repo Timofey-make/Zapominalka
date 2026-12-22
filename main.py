@@ -1,5 +1,5 @@
+import asyncio
 import flet as ft
-import urllib.parse
 from core import (
     Deck, WordEntry, RoundState,
     merge_into_deck, parse_bulk_text, export_deck_json, import_deck_json,
@@ -7,16 +7,10 @@ from core import (
     load_deck, save_deck,
 )
 from core.session import is_stable, STABLE_STREAK
+from core.tts import synthesize_mp3_base64
 
 
 UMLAUTS = ["ä", "ö", "ü", "Ä", "Ö", "Ü", "ß"]
-
-
-def tts_url(text: str, lang: str) -> str:
-    # Lightweight cross-platform TTS via Google Translate endpoint.
-    # Works on desktop and Android when internet is available.
-    q = urllib.parse.quote(text.strip())
-    return f"https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl={urllib.parse.quote(lang)}&q={q}"
 
 
 def main(page: ft.Page):
@@ -32,34 +26,44 @@ def main(page: ft.Page):
     session = RoundState(deck=deck)
     session.ensure_round()
 
-    # ---- TTS ----
+
     tts_enabled = {"value": True}
     tts_queue: list[tuple[str, str]] = []
+    tts_seq = {"value": 0}
 
-    def _play_tts(text: str, lang: str):
-        if not tts_enabled["value"] or not text or not text.strip():
+    async def _play_tts_async(text: str, lang: str, seq: int):
+        if not tts_enabled["value"] or seq != tts_seq["value"]:
             return
         try:
-            audio.src = tts_url(text, lang)
+            src_b64 = await asyncio.to_thread(synthesize_mp3_base64, text, lang)
+            if not src_b64 or seq != tts_seq["value"] or not tts_enabled["value"]:
+                return
+            audio.src_base64 = src_b64
             audio.update()
             audio.play()
         except Exception:
-            pass
+            return
 
     def on_audio_state(e):
-        # Play next queued utterance (used for intro RU -> DE sequence)
         try:
             state = str(getattr(e, "data", "") or "").lower()
         except Exception:
             state = ""
         if state == "completed" and tts_queue:
             nxt = tts_queue.pop(0)
-            _play_tts(nxt[0], nxt[1])
+            page.run_task(_play_tts_async, nxt[0], nxt[1], tts_seq["value"])
 
-    audio = ft.Audio(src="", autoplay=False, on_state_changed=on_audio_state)
+    audio = ft.Audio(autoplay=False, on_state_changed=on_audio_state)
     page.overlay.append(audio)
 
+    def _play_tts(text: str, lang: str):
+        if not tts_enabled["value"] or not text or not text.strip():
+            return
+        tts_seq["value"] += 1
+        page.run_task(_play_tts_async, text, lang, tts_seq["value"])
+
     def stop_audio():
+        tts_seq["value"] += 1
         tts_queue.clear()
         try:
             audio.pause()
@@ -71,15 +75,12 @@ def main(page: ft.Page):
         _play_tts(text, lang)
 
     def speak_sequence(items):
-        # items: [(text, lang), ...]
         tts_queue.clear()
         if not tts_enabled["value"] or not items:
             return
         first = items[0]
-        rest = items[1:]
-        tts_queue.extend(rest)
+        tts_queue.extend(items[1:])
         _play_tts(first[0], first[1])
-
     def speak_current_word(auto=False):
         w = session.current_word()
         if not w:
