@@ -1,4 +1,4 @@
-﻿# Запоминалка — диктант иностранных слов
+# Запоминалка — диктант иностранных слов
 
 ![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20Android-2563eb?style=for-the-badge)
 ![Stack](https://img.shields.io/badge/Stack-Python%20%2B%20Flet-059669?style=for-the-badge)
@@ -9,6 +9,7 @@
 
 [![Скачать для Windows (.exe)](https://img.shields.io/badge/Скачать-Windows%20.exe-0A66C2?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/Timofey-make/Zapominalka/releases/latest/download/Zapominalka.exe)
 [![Скачать для Android (.apk)](https://img.shields.io/badge/Скачать-Android%20.apk-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://github.com/Timofey-make/Zapominalka/releases/latest/download/Zapominalka.apk)
+[![Скачать для macOS (.zip)](https://img.shields.io/badge/Скачать-macOS%20.zip-555555?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/Timofey-make/Zapominalka/releases/latest/download/Zapominalka-macOS.zip)
 
 ## Что нового
 
@@ -118,8 +119,9 @@ Workflow: `.github/workflows/build.yml`
 │   ├── models.py                # Модели данных (Deck/WordEntry)
 │   ├── session.py               # Логика раундов, ошибок, повторений, очереди
 │   ├── io_utils.py              # Парсинг, JSON, share-code
-│   └── storage.py               # Локальное хранение словаря
-├── .github/workflows/build.yml  # Сборка Windows + Android
+│   ├── storage.py               # Локальное хранение словаря
+│   └── tts.py                   # Онлайн-озвучка (gTTS)
+├── .github/workflows/build.yml  # Сборка Windows + Android + macOS
 ├── requirements.txt
 ├── pyproject.toml
 └── README.md

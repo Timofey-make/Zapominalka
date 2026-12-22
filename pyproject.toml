@@ -4,7 +4,8 @@ version = "1.0.0"
 description = "Тренажёр слов методом диктанта с интервальным повторением (Flet, Desktop + Android)"
 requires-python = ">=3.10"
 dependencies = [
-  "flet>=0.24.0",
+  "flet==1.1.4",
+  "flet-audio==1.1.4",
   "gTTS>=2.5.0",
 ]
 

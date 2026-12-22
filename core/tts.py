@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import base64
 import io
 import threading
 from typing import Optional
@@ -9,7 +8,7 @@ _LOCK = threading.Lock()
 _LANGS = {"ru": "ru", "de": "de"}
 
 
-def synthesize_mp3_base64(text: str, lang: str) -> Optional[str]:
+def synthesize_mp3_bytes(text: str, lang: str) -> Optional[bytes]:
     clean = (text or "").strip()
     if not clean:
         return None
@@ -33,6 +32,6 @@ def synthesize_mp3_base64(text: str, lang: str) -> Optional[str]:
         data = buf.getvalue()
         if len(data) < 64:
             return None
-        return base64.b64encode(data).decode("ascii")
+        return data
     except Exception:
         return None

@@ -32,7 +32,7 @@ jobs:
       - name: Build Windows EXE (Flet pack)
         shell: pwsh
         run: |
-          flet pack main.py --name Zapominalka --add-data "core;core" --product-name "Zapominalka" --product-version "1.1.0" --company-name "Vibe Coding" --file-description "Zapominalka - word dictation trainer" --hidden-import gtts --hidden-import requests --hidden-import certifi
+          flet pack main.py -y --name Zapominalka --add-data "core;core" --product-name "Zapominalka" --product-version "1.1.0" --company-name "Vibe Coding" --file-description "Zapominalka - word dictation trainer" --hidden-import flet_audio --hidden-import gtts --hidden-import requests --hidden-import certifi
           if (!(Test-Path dist/Zapominalka.exe)) { throw "EXE not found" }
 
       - name: Upload Windows artifact
@@ -99,8 +99,51 @@ jobs:
           name: Zapominalka-Android
           path: dist/Zapominalka.apk
 
+  build-macos:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.9'
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Build macOS APP
+        run: |
+          yes | flet build macos --yes --project Zapominalka --product Zapominalka --org com.vibecoding --module-name main
+          find build -name "*.app" -type d -maxdepth 7
+
+      - name: Package macOS APP
+        run: |
+          APP=$(find build -name "*.app" -type d -maxdepth 7 | head -n 1)
+          if [ -z "$APP" ]; then echo "No .app found" && exit 1; fi
+          mkdir -p dist
+          APP_DIR=$(dirname "$APP")
+          APP_NAME=$(basename "$APP")
+          (cd "$APP_DIR" && zip -qry "$GITHUB_WORKSPACE/dist/Zapominalka-macOS.zip" "$APP_NAME")
+
+      - name: Upload macOS artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Zapominalka-macOS
+          path: dist/Zapominalka-macOS.zip
+
   release:
-    needs: [build-windows, build-android]
+    needs: [build-windows, build-android, build-macos]
     if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master' || startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     steps:
@@ -116,6 +159,12 @@ jobs:
           name: Zapominalka-Android
           path: dist
 
+      - name: Download macOS artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: Zapominalka-macOS
+          path: dist
+
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
@@ -125,4 +174,5 @@ jobs:
           files: |
             dist/Zapominalka.exe
             dist/Zapominalka.apk
+            dist/Zapominalka-macOS.zip
           generate_release_notes: true
