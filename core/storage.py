@@ -2,8 +2,7 @@
 import os
 import json
 from pathlib import Path
-from typing import Optional
-from .models import Deck
+from .models import Deck, WordEntry
 from .io_utils import export_deck_json, import_deck_json
 
 
@@ -50,7 +49,6 @@ def save_deck(deck: Deck) -> None:
 
 def default_deck() -> Deck:
     """Starter demo deck so the app is usable immediately."""
-    from .models import WordEntry
     deck = Deck(name="Немецкий: базовые слова", lang_term="Немецкий", lang_translation="Русский")
     samples = [
         ("der Hund", "собака"),

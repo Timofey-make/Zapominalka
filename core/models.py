@@ -1,7 +1,6 @@
 ﻿from __future__ import annotations
 from dataclasses import dataclass, field, asdict
 from typing import List
-import time
 import uuid
 
 
@@ -32,7 +31,6 @@ class WordEntry:
     def from_dict(data: dict) -> "WordEntry":
         defaults = WordEntry.create(data.get("term", ""), data.get("translation", ""))
         merged = {**defaults.to_dict(), **data}
-        # keep id stable if present
         if not merged.get("id"):
             merged["id"] = defaults.id
         return WordEntry(**merged)
@@ -45,6 +43,7 @@ class Deck:
     lang_translation: str = "Русский"
     words: List[WordEntry] = field(default_factory=list)
     version: int = 1
+    intro_done: bool = False
 
     def to_dict(self) -> dict:
         return {
@@ -52,6 +51,7 @@ class Deck:
             "lang_term": self.lang_term,
             "lang_translation": self.lang_translation,
             "version": self.version,
+            "intro_done": self.intro_done,
             "words": [w.to_dict() for w in self.words],
         }
 
@@ -63,5 +63,6 @@ class Deck:
             lang_term=data.get("lang_term", "Немецкий"),
             lang_translation=data.get("lang_translation", "Русский"),
             version=data.get("version", 1),
+            intro_done=bool(data.get("intro_done", False)),
             words=words,
         )

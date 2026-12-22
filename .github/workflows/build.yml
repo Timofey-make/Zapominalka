@@ -32,7 +32,7 @@ jobs:
       - name: Build Windows EXE (Flet pack)
         shell: pwsh
         run: |
-          flet pack main.py --name Zapominalka --add-data "core;core" --product-name "Zapominalka" --product-version "1.0.0" --company-name "Vibe Coding" --file-description "Zapominalka - word dictation trainer"
+          flet pack main.py --name Zapominalka --add-data "core;core" --product-name "Zapominalka" --product-version "1.1.0" --company-name "Vibe Coding" --file-description "Zapominalka - word dictation trainer"
           if (!(Test-Path dist/Zapominalka.exe)) { throw "EXE not found" }
 
       - name: Upload Windows artifact
@@ -84,13 +84,13 @@ jobs:
           mkdir -p dist
           APK=$(find build -name "*.apk" -type f | head -n 1)
           if [ -z "$APK" ]; then echo "No APK found" && exit 1; fi
-          cp "$APK" dist/Zapominalka-Android.apk
+          cp "$APK" dist/Zapominalka.apk
 
       - name: Upload Android artifact
         uses: actions/upload-artifact@v4
         with:
           name: Zapominalka-Android
-          path: dist/Zapominalka-Android.apk
+          path: dist/Zapominalka.apk
 
   release:
     needs: [build-windows, build-android]
@@ -114,5 +114,5 @@ jobs:
         with:
           files: |
             dist/Zapominalka.exe
-            dist/Zapominalka-Android.apk
+            dist/Zapominalka.apk
           generate_release_notes: true

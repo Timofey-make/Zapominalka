@@ -6,7 +6,7 @@ from typing import List, Tuple
 from .models import Deck, WordEntry
 
 
-SEPARATORS = ["\t", " - ", " — ", " – ", ";", ":", "="]
+SEPARATORS = ["\t", " — ", " – ", " - ", ";", ":", "="]
 
 
 def parse_bulk_text(text: str) -> List[Tuple[str, str]]:
@@ -78,10 +78,8 @@ def import_deck_json(text: str) -> Deck:
                 deck.words.append(WordEntry.from_dict(item))
         return deck
     if isinstance(data, dict):
-        # maybe {"words": [...]} or full deck
         if "words" in data:
             return Deck.from_dict(data)
-        # maybe single-pair dicts? not expected
     raise ValueError("Неподдерживаемый формат словаря")
 
 
@@ -104,7 +102,17 @@ def decode_share_code(code: str) -> Deck:
         return import_deck_json(payload.decode("utf-8"))
     except Exception:
         # maybe it's plain json
-        return import_deck_json(code)
+        try:
+            return import_deck_json(code)
+        except Exception:
+            # maybe plain bulk text
+            pairs = parse_bulk_text(code)
+            if pairs:
+                deck = Deck()
+                for t, tr in pairs:
+                    deck.words.append(WordEntry.create(t, tr))
+                return deck
+            raise
 
 
 def deck_to_plain_text(deck: Deck) -> str:
