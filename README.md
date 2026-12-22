@@ -1,6 +1,5 @@
 ﻿# Запоминалка — диктант иностранных слов
 
-![Vibe Coding](https://img.shields.io/badge/Vibe%20Coding-OpenCode%20%2F%20AI-7c3aed?style=for-the-badge)
 ![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20Android-2563eb?style=for-the-badge)
 ![Stack](https://img.shields.io/badge/Stack-Python%20%2B%20Flet-059669?style=for-the-badge)
 
@@ -10,8 +9,6 @@
 
 [![Скачать для Windows (.exe)](https://img.shields.io/badge/Скачать-Windows%20.exe-0A66C2?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/Timofey-make/Zapominalka/releases/latest/download/Zapominalka.exe)
 [![Скачать для Android (.apk)](https://img.shields.io/badge/Скачать-Android%20.apk-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://github.com/Timofey-make/Zapominalka/releases/latest/download/Zapominalka.apk)
-
-> Кнопки ведут на файлы из **GitHub Releases (latest)**. Если релиз ещё не опубликован, запусти workflow **Build Desktop and Android** или создай тег `v*` — артефакты/релиз соберутся автоматически.
 
 ## Что нового
 
@@ -132,7 +129,3 @@ Workflow: `.github/workflows/build.yml`
 
 - Прогресс хранится локально на устройстве.
 - Озвучка использует онлайн TTS endpoint (нужен интернет). Если интернета нет, тренировка всё равно работает без звука.
-
-## Vibe Coding / OpenCode
-
-Этот проект создан в стиле **Vibe Coding** с помощью AI (OpenCode / LLM): проектирование, код, итерации и CI-настройка выполнялись в интерактивном AI-процессе.
