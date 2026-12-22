@@ -1,4 +1,4 @@
-﻿import flet as ft
+import flet as ft
 import urllib.parse
 from core import (
     Deck, WordEntry, RoundState,
@@ -9,7 +9,7 @@ from core import (
 from core.session import is_stable, STABLE_STREAK
 
 
-UMLAUTS = ["Г¤", "Г¶", "Гј", "Г„", "Г–", "Гњ", "Гџ"]
+UMLAUTS = ["ä", "ö", "ü", "Ä", "Ö", "Ü", "ß"]
 
 
 def tts_url(text: str, lang: str) -> str:
@@ -20,7 +20,7 @@ def tts_url(text: str, lang: str) -> str:
 
 
 def main(page: ft.Page):
-    page.title = "Р—Р°РїРѕРјРёРЅР°Р»РєР° - РґРёРєС‚Р°РЅС‚ СЃР»РѕРІ"
+    page.title = "Запоминалка - диктант слов"
     page.theme_mode = ft.ThemeMode.SYSTEM
     page.padding = 0
     page.window_min_width = 420
@@ -104,7 +104,7 @@ def main(page: ft.Page):
     prompt_word = ft.Text("", size=34, weight=ft.FontWeight.BOLD, selectable=True, text_align=ft.TextAlign.CENTER)
     answer_hint = ft.Text("", size=18, color=ft.colors.ON_SURFACE_VARIANT, selectable=True, text_align=ft.TextAlign.CENTER)
     answer_field = ft.TextField(
-        label="Р’РІРµРґРёС‚Рµ РїРµСЂРµРІРѕРґ",
+        label="Введите перевод",
         autofocus=True,
         text_align=ft.TextAlign.CENTER,
         text_size=20,
@@ -112,7 +112,7 @@ def main(page: ft.Page):
         expand=True,
     )
     feedback_icon = ft.Icon(name=ft.icons.INFO_OUTLINE, color=ft.colors.OUTLINE, size=28)
-    feedback_text = ft.Text("Р’РІРµРґРёС‚Рµ РѕС‚РІРµС‚ Рё РЅР°Р¶РјРёС‚Рµ В«РџСЂРѕРІРµСЂРёС‚СЊВ».", size=15, selectable=True)
+    feedback_text = ft.Text("Введите ответ и нажмите «Проверить».", size=15, selectable=True)
     feedback_panel = ft.Container(
         content=ft.Row([feedback_icon, ft.Container(feedback_text, expand=True)], vertical_alignment=ft.CrossAxisAlignment.START),
         padding=14,
@@ -140,10 +140,10 @@ def main(page: ft.Page):
 
     def mode_title():
         if session.mode == "intro":
-            return "Р Р°СѓРЅРґ 0: Р·РЅР°РєРѕРјСЃС‚РІРѕ (РїРµСЂРµРїРёС€Рё СЃР»РѕРІР°)"
+            return "Раунд 0: знакомство (перепиши слова)"
         if session.mode == "review_learned":
-            return "РџРѕРІС‚РѕСЂРµРЅРёРµ РІС‹СѓС‡РµРЅРЅС‹С… СЃР»РѕРІ"
-        return "РћСЃРЅРѕРІРЅРѕР№ РґРёРєС‚Р°РЅС‚"
+            return "Повторение выученных слов"
+        return "Основной диктант"
 
     def refresh_training(autoplay=False):
         w = session.current_word()
@@ -151,8 +151,8 @@ def main(page: ft.Page):
         mode_label.value = mode_title()
 
         if not deck.words:
-            prompt_label.value = "РЎРїРёСЃРѕРє РїСѓСЃС‚"
-            prompt_word.value = "Р”РѕР±Р°РІСЊС‚Рµ СЃР»РѕРІР° РІРѕ РІРєР»Р°РґРєРµ В«РЎР»РѕРІР°В»"
+            prompt_label.value = "Список пуст"
+            prompt_word.value = "Добавьте слова во вкладке «Слова»"
             answer_hint.value = ""
             answer_field.disabled = True
             check_btn.disabled = True
@@ -161,31 +161,31 @@ def main(page: ft.Page):
             speak_btn.disabled = True
             feedback_icon.name = ft.icons.INFO_OUTLINE
             feedback_icon.color = ft.colors.OUTLINE
-            feedback_text.value = "Р”РѕР±Р°РІСЊС‚Рµ СЃР»РѕРІР° РІРѕ РІРєР»Р°РґРєРµ В«РЎР»РѕРІР°В»."
+            feedback_text.value = "Добавьте слова во вкладке «Слова»."
             feedback_panel.bgcolor = ft.colors.with_opacity(0.06, ft.colors.ON_SURFACE)
         elif w is None:
             if session.mode == "review_learned" and not session.learned_words():
-                prompt_label.value = "РџРѕРєР° РЅРµС‚ РІС‹СѓС‡РµРЅРЅС‹С… СЃР»РѕРІ"
-                prompt_word.value = "РЎРЅР°С‡Р°Р»Р° РІС‹СѓС‡Рё СЃР»РѕРІР° РІ РѕСЃРЅРѕРІРЅРѕРј СЂРµР¶РёРјРµ"
+                prompt_label.value = "Пока нет выученных слов"
+                prompt_word.value = "Сначала выучи слова в основном режиме"
                 answer_hint.value = ""
-                feedback_text.value = "РЎР»РѕРІРѕ РїРѕРїР°РґС‘С‚ СЃСЋРґР° РїРѕСЃР»Рµ РЅРµСЃРєРѕР»СЊРєРёС… РїСЂР°РІРёР»СЊРЅС‹С… РѕС‚РІРµС‚РѕРІ РїРѕРґСЂСЏРґ."
+                feedback_text.value = "Слово попадёт сюда после нескольких правильных ответов подряд."
             elif st["complete"]:
-                prompt_label.value = "Р¦РµР»СЊ РґРѕСЃС‚РёРіРЅСѓС‚Р°"
-                prompt_word.value = "РћС‚Р»РёС‡РЅРѕ!"
-                answer_hint.value = "РњРѕР¶РЅРѕ РїРѕРІС‚РѕСЂРёС‚СЊ РІС‹СѓС‡РµРЅРЅС‹Рµ СЃР»РѕРІР° РёР»Рё РґРѕР±Р°РІРёС‚СЊ РЅРѕРІС‹Рµ."
+                prompt_label.value = "Цель достигнута"
+                prompt_word.value = "Отлично!"
+                answer_hint.value = "Можно повторить выученные слова или добавить новые."
                 feedback_icon.name = ft.icons.CELEBRATION
                 feedback_icon.color = ft.colors.GREEN
                 feedback_text.value = (
-                    f"РЎС‚Р°Р±РёР»СЊРЅРѕ РІС‹СѓС‡РµРЅРѕ {st['stable']} РёР· {st['total']} ({st['progress_pct']}%). "
-                    f"Р’С‹СѓС‡РµРЅРЅС‹Рµ СЃР»РѕРІР° РјРѕР¶РЅРѕ РїРѕРІС‚РѕСЂСЏС‚СЊ РІ РѕС‚РґРµР»СЊРЅРѕР№ РІРєР»Р°РґРєРµ."
+                    f"Стабильно выучено {st['stable']} из {st['total']} ({st['progress_pct']}%). "
+                    f"Выученные слова можно повторять в отдельной вкладке."
                 )
                 feedback_panel.bgcolor = ft.colors.with_opacity(0.12, ft.colors.GREEN)
             else:
                 session.ensure_round()
                 w = session.current_word()
                 if w is None:
-                    prompt_label.value = "РќРµС‚ СЃР»РѕРІ РґР»СЏ С‚СЂРµРЅРёСЂРѕРІРєРё"
-                    prompt_word.value = "Р”РѕР±Р°РІСЊС‚Рµ СЃР»РѕРІР° РёР»Рё РЅР°С‡РЅРё РїРѕРІС‚РѕСЂРµРЅРёРµ"
+                    prompt_label.value = "Нет слов для тренировки"
+                    prompt_word.value = "Добавьте слова или начни повторение"
                     answer_hint.value = ""
             answer_field.disabled = w is None
             check_btn.disabled = w is None
@@ -200,20 +200,20 @@ def main(page: ft.Page):
             reveal_btn.disabled = False
             speak_btn.disabled = False
             if session.mode == "intro":
-                prompt_label.value = f"Р—РЅР°РєРѕРјСЃС‚РІРѕ: РїРѕСЃРјРѕС‚СЂРё Рё РїРµСЂРµРїРёС€Рё СЃР»РѕРІРѕ РЅР° {deck.lang_term.lower()}"
+                prompt_label.value = f"Знакомство: посмотри и перепиши слово на {deck.lang_term.lower()}"
                 prompt_word.value = w.translation
-                answer_hint.value = f"РќРµРјРµС†РєРёР№: {w.term}"
-                if not feedback_text.value or feedback_text.value.startswith("Р’РІРµРґРёС‚Рµ РѕС‚РІРµС‚"):
+                answer_hint.value = f"Немецкий: {w.term}"
+                if not feedback_text.value or feedback_text.value.startswith("Введите ответ"):
                     feedback_icon.name = ft.icons.HEARING
                     feedback_icon.color = ft.colors.BLUE
-                    feedback_text.value = "РЎР»СѓС€Р°Р№ СЂСѓСЃСЃРєРѕРµ Рё РЅРµРјРµС†РєРѕРµ СЃР»РѕРІРѕ, Р·Р°С‚РµРј РїРµСЂРµРїРёС€Рё РЅРµРјРµС†РєРёР№ РІР°СЂРёР°РЅС‚."
+                    feedback_text.value = "Слушай русское и немецкое слово, затем перепиши немецкий вариант."
                     feedback_panel.bgcolor = ft.colors.with_opacity(0.08, ft.colors.BLUE)
             elif session.mode == "review_learned":
-                prompt_label.value = f"РџРѕРІС‚РѕСЂРµРЅРёРµ РІС‹СѓС‡РµРЅРЅС‹С…: РїРµСЂРµРІРµРґРё РЅР° {deck.lang_term.lower()}"
+                prompt_label.value = f"Повторение выученных: переведи на {deck.lang_term.lower()}"
                 prompt_word.value = w.translation
                 answer_hint.value = ""
             else:
-                prompt_label.value = f"РџРµСЂРµРІРµРґРё РЅР° {deck.lang_term.lower()}:"
+                prompt_label.value = f"Переведи на {deck.lang_term.lower()}:"
                 prompt_word.value = w.translation
                 answer_hint.value = ""
 
@@ -221,12 +221,12 @@ def main(page: ft.Page):
         pos_r = max(0, st["round_pos"] - 1) if st["round_pos"] else 0
         round_progress.value = (pos_r / total_r) if total_r else 0
         round_info.value = (
-            f"{mode_title()} вЂў СЃР»РѕРІРѕ {min(st['round_pos'] if st['round_pos'] else (1 if total_r else 0), total_r)} РёР· {total_r}"
+            f"{mode_title()} • слово {min(st['round_pos'] if st['round_pos'] else (1 if total_r else 0), total_r)} из {total_r}"
             if total_r else f"{mode_title()}"
         )
         stats_row.value = (
-            f"Р’СЃРµРіРѕ: {st['total']} вЂў СЃС‚Р°Р±РёР»СЊРЅРѕ: {st['stable']} ({st['progress_pct']}%) вЂў "
-            f"СѓС‡РёРј: {st['learning']} вЂў С†РµР»СЊ: {st['target_pct']}%"
+            f"Всего: {st['total']} • стабильно: {st['stable']} ({st['progress_pct']}%) • "
+            f"учим: {st['learning']} • цель: {st['target_pct']}%"
         )
         page.update()
         if autoplay and w is not None:
@@ -243,7 +243,7 @@ def main(page: ft.Page):
             marks.append("В·" if g == e else "^")
         hint = "".join(marks)
         if "^" in hint:
-            return f"\nРџРѕРґСЃРєР°Р·РєР° (РїРѕР·РёС†РёРѕРЅРЅРѕ): {hint}"
+            return f"\nПодсказка (позиционно): {hint}"
         return ""
 
     def show_result(res: dict):
@@ -253,8 +253,8 @@ def main(page: ft.Page):
         if res.get("correct"):
             feedback_icon.name = ft.icons.CHECK_CIRCLE
             feedback_icon.color = ft.colors.GREEN
-            extra = " (РїРµСЂРµРїРёСЃР°РЅРѕ!)" if res.get("mode") == "intro" else ""
-            feedback_text.value = f"Р’РµСЂРЅРѕ!  {translation} в†’ {expected}{extra}"
+            extra = " (переписано!)" if res.get("mode") == "intro" else ""
+            feedback_text.value = f"Верно!  {translation} → {expected}{extra}"
             feedback_panel.bgcolor = ft.colors.with_opacity(0.12, ft.colors.GREEN)
         else:
             diff = build_diff_hint(given, expected)
@@ -262,21 +262,21 @@ def main(page: ft.Page):
                 feedback_icon.name = ft.icons.ERROR_OUTLINE
                 feedback_icon.color = ft.colors.ORANGE
                 feedback_text.value = (
-                    f"РџРѕС‡С‚Рё! РњРµР»РєР°СЏ РѕС€РёР±РєР°.\n"
-                    f"Р СѓСЃСЃРєРёР№: {translation}\n"
-                    f"РџСЂР°РІРёР»СЊРЅРѕ: {expected}\n"
-                    f"РўС‹ РІРІС‘Р»: {given if given else 'вЂ”'}{diff}\n"
-                    f"РЎР»РѕРІРѕ РІРµСЂРЅС‘С‚СЃСЏ С‡РµСЂРµР· 1-2 СЃР»РѕРІР°."
+                    f"Почти! Мелкая ошибка.\n"
+                    f"Русский: {translation}\n"
+                    f"Правильно: {expected}\n"
+                    f"Ты ввёл: {given if given else '—'}{diff}\n"
+                    f"Слово вернётся через 1-2 слова."
                 )
                 feedback_panel.bgcolor = ft.colors.with_opacity(0.10, ft.colors.ORANGE)
             else:
                 feedback_icon.name = ft.icons.CANCEL
                 feedback_icon.color = ft.colors.RED
                 feedback_text.value = (
-                    f"РќРµРІРµСЂРЅРѕ.\n"
-                    f"Р СѓСЃСЃРєРёР№: {translation}\n"
-                    f"РџСЂР°РІРёР»СЊРЅРѕ: {expected}\n"
-                    f"РўС‹ РІРІС‘Р»: {given if given else 'вЂ”'}{diff}"
+                    f"Неверно.\n"
+                    f"Русский: {translation}\n"
+                    f"Правильно: {expected}\n"
+                    f"Ты ввёл: {given if given else '—'}{diff}"
                 )
                 feedback_panel.bgcolor = ft.colors.with_opacity(0.10, ft.colors.RED)
             speak(expected, "de")
@@ -320,7 +320,7 @@ def main(page: ft.Page):
             return
         feedback_icon.name = ft.icons.VISIBILITY
         feedback_icon.color = ft.colors.BLUE
-        feedback_text.value = f"РџРѕРґСЃРєР°Р·РєР°: {w.translation}\nРџСЂР°РІРёР»СЊРЅРѕ: {w.term}"
+        feedback_text.value = f"Подсказка: {w.translation}\nПравильно: {w.term}"
         feedback_panel.bgcolor = ft.colors.with_opacity(0.10, ft.colors.BLUE)
         answer_field.value = w.term
         speak(w.term, "de")
@@ -330,22 +330,22 @@ def main(page: ft.Page):
     def toggle_tts(e=None):
         tts_enabled["value"] = not tts_enabled["value"]
         tts_btn.icon = ft.icons.VOLUME_UP if tts_enabled["value"] else ft.icons.VOLUME_OFF
-        tts_btn.tooltip = "РћР·РІСѓС‡РєР°: РІРєР»" if tts_enabled["value"] else "РћР·РІСѓС‡РєР°: РІС‹РєР»"
+        tts_btn.tooltip = "Озвучка: вкл" if tts_enabled["value"] else "Озвучка: выкл"
         if not tts_enabled["value"]:
             stop_audio()
         page.update()
 
-    check_btn = ft.FilledButton("РџСЂРѕРІРµСЂРёС‚СЊ", icon=ft.icons.CHECK, on_click=check_answer)
-    skip_btn = ft.TextButton("РџСЂРѕРїСѓСЃС‚РёС‚СЊ", icon=ft.icons.SKIP_NEXT, on_click=skip_word)
-    reveal_btn = ft.TextButton("РџРѕРєР°Р·Р°С‚СЊ РѕС‚РІРµС‚", icon=ft.icons.VISIBILITY, on_click=reveal_answer)
-    speak_btn = ft.OutlinedButton("РћР·РІСѓС‡РёС‚СЊ", icon=ft.icons.VOLUME_UP, on_click=lambda e: speak_current_word())
-    tts_btn = ft.IconButton(ft.icons.VOLUME_UP, tooltip="РћР·РІСѓС‡РєР°: РІРєР»", on_click=toggle_tts)
+    check_btn = ft.FilledButton("Проверить", icon=ft.icons.CHECK, on_click=check_answer)
+    skip_btn = ft.TextButton("Пропустить", icon=ft.icons.SKIP_NEXT, on_click=skip_word)
+    reveal_btn = ft.TextButton("Показать ответ", icon=ft.icons.VISIBILITY, on_click=reveal_answer)
+    speak_btn = ft.OutlinedButton("Произнести", icon=ft.icons.VOLUME_UP, on_click=lambda e: speak_current_word())
+    tts_btn = ft.IconButton(ft.icons.VOLUME_UP, tooltip="Озвучка: вкл", on_click=toggle_tts)
 
     training_view = ft.Container(
         content=ft.Column(
             [
                 ft.Row([
-                    ft.Text("Р РµР¶РёРј РґРёРєС‚Р°РЅС‚Р°", size=22, weight=ft.FontWeight.BOLD, expand=True),
+                    ft.Text("Режим тренировки", size=22, weight=ft.FontWeight.BOLD, expand=True),
                     tts_btn,
                 ], alignment=ft.MainAxisAlignment.SPACE_BETWEEN),
                 mode_label,
@@ -379,16 +379,16 @@ def main(page: ft.Page):
     )
 
     # ---- WORDS TAB ----
-    deck_name_field = ft.TextField(label="РќР°Р·РІР°РЅРёРµ РЅР°Р±РѕСЂР°", value=deck.name, dense=True)
-    lang_term_field = ft.TextField(label="РЇР·С‹Рє СЃР»РѕРІР° (РѕС‚РІРµС‚)", value=deck.lang_term, dense=True, width=200)
-    lang_trans_field = ft.TextField(label="РЇР·С‹Рє РїРѕРґСЃРєР°Р·РєРё", value=deck.lang_translation, dense=True, width=200)
+    deck_name_field = ft.TextField(label="Название набора", value=deck.name, dense=True)
+    lang_term_field = ft.TextField(label="Язык слова (ответ)", value=deck.lang_term, dense=True, width=200)
+    lang_trans_field = ft.TextField(label="Язык подсказки", value=deck.lang_translation, dense=True, width=200)
 
     bulk_field = ft.TextField(
-        label="Р”РѕР±Р°РІРёС‚СЊ СЃР»РѕРІР°РјРё (РєР°Р¶РґР°СЏ СЃС‚СЂРѕРєР°: СЃР»РѕРІРѕ - РїРµСЂРµРІРѕРґ)",
+        label="Добавить словами (каждая строка: слово - перевод)",
         multiline=True,
         min_lines=5,
         max_lines=10,
-        hint_text="der Hund - СЃРѕР±Р°РєР°\ndie Katze - РєРѕС€РєР°\nApfel; СЏР±Р»РѕРєРѕ",
+        hint_text="der Hund - собака\ndie Katze - кошка\nApfel; яблоко",
     )
 
     words_list = ft.Column(spacing=4, scroll=ft.ScrollMode.AUTO, height=260)
@@ -396,10 +396,10 @@ def main(page: ft.Page):
     def refresh_words_list():
         words_list.controls.clear()
         if not deck.words:
-            words_list.controls.append(ft.Text("РЎРїРёСЃРѕРє РїСѓСЃС‚. Р”РѕР±Р°РІСЊС‚Рµ СЃР»РѕРІР° РЅРёР¶Рµ.", color=ft.colors.ON_SURFACE_VARIANT))
+            words_list.controls.append(ft.Text("Список пуст. Добавьте слова ниже.", color=ft.colors.ON_SURFACE_VARIANT))
         else:
             for w in deck.words[:300]:
-                status = "РІС‹СѓС‡РµРЅРѕ" if is_stable(w) else f"РІРµСЃ {w.weight}"
+                status = "выучено" if is_stable(w) else f"вес {w.weight}"
                 badge = ft.Container(
                     ft.Text(status, size=11),
                     padding=ft.padding.symmetric(horizontal=8, vertical=2),
@@ -418,7 +418,7 @@ def main(page: ft.Page):
                         refresh_learned_list()
                         refresh_training()
                         refresh_stats()
-                        snack("РЎР»РѕРІРѕ СѓРґР°Р»РµРЅРѕ")
+                        snack("Слово удалено")
                     return _del
 
                 words_list.controls.append(
@@ -428,7 +428,7 @@ def main(page: ft.Page):
                                 ft.Text(f"{w.term}", weight=ft.FontWeight.W_500, expand=True, selectable=True),
                                 ft.Text(f"{w.translation}", color=ft.colors.ON_SURFACE_VARIANT, expand=True, selectable=True),
                                 badge,
-                                ft.IconButton(ft.icons.DELETE_OUTLINE, icon_color=ft.colors.RED_300, tooltip="РЈРґР°Р»РёС‚СЊ", on_click=make_delete(w.id)),
+                                ft.IconButton(ft.icons.DELETE_OUTLINE, icon_color=ft.colors.RED_300, tooltip="Удалить", on_click=make_delete(w.id)),
                             ],
                             vertical_alignment=ft.CrossAxisAlignment.CENTER,
                         ),
@@ -437,24 +437,24 @@ def main(page: ft.Page):
                     )
                 )
             if len(deck.words) > 300:
-                words_list.controls.append(ft.Text(f"... Рё РµС‰С‘ {len(deck.words)-300} СЃР»РѕРІ", italic=True))
+                words_list.controls.append(ft.Text(f"... и ещё {len(deck.words)-300} слов", italic=True))
         page.update()
 
     def save_deck_meta(e=None):
-        deck.name = (deck_name_field.value or "РњРѕР№ СЃР»РѕРІР°СЂСЊ").strip() or "РњРѕР№ СЃР»РѕРІР°СЂСЊ"
-        deck.lang_term = (lang_term_field.value or "РќРµРјРµС†РєРёР№").strip()
-        deck.lang_translation = (lang_trans_field.value or "Р СѓСЃСЃРєРёР№").strip()
-        answer_field.label = f"Р’РІРµРґРёС‚Рµ РїРµСЂРµРІРѕРґ ({deck.lang_term.lower()})"
+        deck.name = (deck_name_field.value or "Мой словарь").strip() or "Мой словарь"
+        deck.lang_term = (lang_term_field.value or "Немецкий").strip()
+        deck.lang_translation = (lang_trans_field.value or "Русский").strip()
+        answer_field.label = f"Введите перевод ({deck.lang_term.lower()})"
         persist()
         refresh_training()
         refresh_learned_list()
-        snack("РќР°СЃС‚СЂРѕР№РєРё РЅР°Р±РѕСЂР° СЃРѕС…СЂР°РЅРµРЅС‹", ft.colors.GREEN)
+        snack("Настройки набора сохранены", ft.colors.GREEN)
 
     def add_bulk(e=None):
         text = bulk_field.value or ""
         pairs = parse_bulk_text(text)
         if not pairs:
-            snack("РќРµ РЅР°Р№РґРµРЅРѕ РЅРё РѕРґРЅРѕР№ РїР°СЂС‹. Р¤РѕСЂРјР°С‚: СЃР»РѕРІРѕ - РїРµСЂРµРІРѕРґ", ft.colors.RED)
+            snack("Не найдено ни одной пары. Формат: слово - перевод", ft.colors.RED)
             return
         added = merge_into_deck(deck, text)
         # New words were added: if intro already done, keep it; if deck was empty before, ensure intro.
@@ -470,7 +470,7 @@ def main(page: ft.Page):
         refresh_learned_list()
         refresh_training(autoplay=False)
         refresh_stats()
-        snack(f"Р”РѕР±Р°РІР»РµРЅРѕ: {added} (РІСЃРµРіРѕ РІ РЅР°Р±РѕСЂРµ: {len(deck.words)})", ft.colors.GREEN)
+        snack(f"Добавлено: {added} (всего в наборе: {len(deck.words)})", ft.colors.GREEN)
 
     def clear_all_words(e=None):
         def confirm_delete(ev):
@@ -484,16 +484,16 @@ def main(page: ft.Page):
             refresh_stats()
             dlg.open = False
             page.update()
-            snack("РЎРїРёСЃРѕРє РѕС‡РёС‰РµРЅ")
+            snack("Список очищен")
 
         def cancel(ev):
             dlg.open = False
             page.update()
 
         dlg = ft.AlertDialog(
-            title=ft.Text("РЈРґР°Р»РёС‚СЊ РІРµСЃСЊ СЃРїРёСЃРѕРє?"),
-            content=ft.Text("Р’СЃРµ СЃР»РѕРІР° Рё РїСЂРѕРіСЂРµСЃСЃ Р±СѓРґСѓС‚ СѓРґР°Р»РµРЅС‹. Р­С‚Рѕ РґРµР№СЃС‚РІРёРµ РЅРµР»СЊР·СЏ РѕС‚РјРµРЅРёС‚СЊ."),
-            actions=[ft.TextButton("РћС‚РјРµРЅР°", on_click=cancel), ft.FilledButton("РЈРґР°Р»РёС‚СЊ", on_click=confirm_delete, bgcolor=ft.colors.RED)],
+            title=ft.Text("Удалить весь список?"),
+            content=ft.Text("Все слова и прогресс будут удалены. Это действие нельзя отменить."),
+            actions=[ft.TextButton("Отмена", on_click=cancel), ft.FilledButton("Удалить", on_click=confirm_delete, bgcolor=ft.colors.RED)],
         )
         page.dialog = dlg
         dlg.open = True
@@ -506,26 +506,26 @@ def main(page: ft.Page):
         refresh_learned_list()
         refresh_training(autoplay=True)
         refresh_stats()
-        snack("РџСЂРѕРіСЂРµСЃСЃ СЃР±СЂРѕС€РµРЅ. РќР°С‡РЅС‘Рј СЃ СЂР°СѓРЅРґР° Р·РЅР°РєРѕРјСЃС‚РІР°.", ft.colors.BLUE)
+        snack("Прогресс сброшен. Начнём с раунда знакомства.", ft.colors.BLUE)
 
     words_view = ft.Container(
         content=ft.Column(
             [
-                ft.Text("РЎР»РѕРІР° Рё РЅР°Р±РѕСЂ", size=22, weight=ft.FontWeight.BOLD),
+                ft.Text("Слова и набор", size=22, weight=ft.FontWeight.BOLD),
                 deck_name_field,
                 ft.Row([lang_term_field, lang_trans_field], wrap=True),
-                ft.Row([ft.FilledTonalButton("РЎРѕС…СЂР°РЅРёС‚СЊ РЅР°СЃС‚СЂРѕР№РєРё РЅР°Р±РѕСЂР°", icon=ft.icons.SAVE, on_click=save_deck_meta)], wrap=True),
+                ft.Row([ft.FilledTonalButton("Сохранить настройки набора", icon=ft.icons.SAVE, on_click=save_deck_meta)], wrap=True),
                 ft.Divider(),
-                ft.Text("Р”РѕР±Р°РІРёС‚СЊ СЃР»РѕРІР°", size=16, weight=ft.FontWeight.W_600),
-                ft.Text("Р Р°Р·РґРµР»РёС‚РµР»Рё:  -  вЂ”  ;  :  =  РёР»Рё С‚Р°Р±СѓР»СЏС†РёСЏ. РћРґРЅР° РїР°СЂР° РЅР° СЃС‚СЂРѕРєРµ.", size=12, color=ft.colors.ON_SURFACE_VARIANT),
+                ft.Text("Добавить слова", size=16, weight=ft.FontWeight.W_600),
+                ft.Text("Разделители:  -  —  ;  :  =  или табуляция. Одна пара на строке.", size=12, color=ft.colors.ON_SURFACE_VARIANT),
                 bulk_field,
                 ft.Row([
-                    ft.FilledButton("Р”РѕР±Р°РІРёС‚СЊ РІ РЅР°Р±РѕСЂ", icon=ft.icons.ADD, on_click=add_bulk),
-                    ft.OutlinedButton("РЎР±СЂРѕСЃРёС‚СЊ РїСЂРѕРіСЂРµСЃСЃ", icon=ft.icons.REFRESH, on_click=reset_progress),
-                    ft.OutlinedButton("РћС‡РёСЃС‚РёС‚СЊ СЃРїРёСЃРѕРє", icon=ft.icons.DELETE_FOREVER, on_click=clear_all_words),
+                    ft.FilledButton("Добавить в набор", icon=ft.icons.ADD, on_click=add_bulk),
+                    ft.OutlinedButton("Сбросить прогресс", icon=ft.icons.REFRESH, on_click=reset_progress),
+                    ft.OutlinedButton("Очистить список", icon=ft.icons.DELETE_FOREVER, on_click=clear_all_words),
                 ], wrap=True, spacing=8),
                 ft.Divider(),
-                ft.Text("РЎР»РѕРІР° РІ РЅР°Р±РѕСЂРµ", size=16, weight=ft.FontWeight.W_600),
+                ft.Text("Слова в наборе", size=16, weight=ft.FontWeight.W_600),
                 words_list,
             ],
             spacing=10,
@@ -543,14 +543,14 @@ def main(page: ft.Page):
 
     def start_learned_review(e=None):
         if not session.learned_words():
-            snack("РџРѕРєР° РЅРµС‚ РІС‹СѓС‡РµРЅРЅС‹С… СЃР»РѕРІ РґР»СЏ РїРѕРІС‚РѕСЂРµРЅРёСЏ", ft.colors.AMBER)
+            snack("Пока нет выученных слов для повторения", ft.colors.AMBER)
             return
         session.start_learned_review()
         nav.selected_index = 0
         body.content = training_view
         refresh_training(autoplay=True)
         page.update()
-        snack("Р—Р°РїСѓС‰РµРЅ РґРёРєС‚Р°РЅС‚ РїРѕ РІС‹СѓС‡РµРЅРЅС‹Рј СЃР»РѕРІР°Рј", ft.colors.GREEN)
+        snack("Запущен диктант по выученным словам", ft.colors.GREEN)
 
     def back_to_main_mode(e=None):
         session.mode = "main"
@@ -564,10 +564,10 @@ def main(page: ft.Page):
 
     def refresh_learned_list():
         learned = session.learned_words()
-        learned_info.value = f"Р’С‹СѓС‡РµРЅРѕ/СЃС‚Р°Р±РёР»СЊРЅРѕ: {len(learned)} РёР· {len(deck.words)}. Р­С‚Рё СЃР»РѕРІР° РјРѕР¶РЅРѕ РїРµСЂРёРѕРґРёС‡РµСЃРєРё РїРѕРІС‚РѕСЂСЏС‚СЊ."
+        learned_info.value = f"Выучено/стабильно: {len(learned)} из {len(deck.words)}. Эти слова можно периодически повторять."
         learned_list.controls.clear()
         if not learned:
-            learned_list.controls.append(ft.Text("РџРѕРєР° РїСѓСЃС‚Рѕ. РЎР»РѕРІР° РїРѕСЏРІСЏС‚СЃСЏ Р·РґРµСЃСЊ РїРѕСЃР»Рµ РЅРµСЃРєРѕР»СЊРєРёС… РїСЂР°РІРёР»СЊРЅС‹С… РѕС‚РІРµС‚РѕРІ РїРѕРґСЂСЏРґ.", color=ft.colors.ON_SURFACE_VARIANT))
+            learned_list.controls.append(ft.Text("Пока пусто. Слова появятся здесь после нескольких правильных ответов подряд.", color=ft.colors.ON_SURFACE_VARIANT))
         else:
             for w in learned:
                 def make_return(word_id):
@@ -577,7 +577,7 @@ def main(page: ft.Page):
                         refresh_learned_list()
                         refresh_training()
                         refresh_stats()
-                        snack("РЎР»РѕРІРѕ РІРѕР·РІСЂР°С‰РµРЅРѕ РІ Р°РєС‚РёРІРЅРѕРµ РёР·СѓС‡РµРЅРёРµ")
+                        snack("Слово возвращено в активное изучение")
                     return _ret
 
                 learned_list.controls.append(
@@ -585,8 +585,8 @@ def main(page: ft.Page):
                         ft.Row([
                             ft.Text(w.term, weight=ft.FontWeight.W_500, expand=True, selectable=True),
                             ft.Text(w.translation, color=ft.colors.ON_SURFACE_VARIANT, expand=True, selectable=True),
-                            ft.Text(f"СЃРµСЂРёСЏ: {w.correct_streak}", size=12),
-                            ft.OutlinedButton("Р’РµСЂРЅСѓС‚СЊ РІ РёР·СѓС‡РµРЅРёРµ", icon=ft.icons.UNDO, on_click=make_return(w.id)),
+                            ft.Text(f"серия: {w.correct_streak}", size=12),
+                            ft.OutlinedButton("Вернуть в изучение", icon=ft.icons.UNDO, on_click=make_return(w.id)),
                         ], vertical_alignment=ft.CrossAxisAlignment.CENTER),
                         padding=ft.padding.symmetric(horizontal=8, vertical=4),
                         border_radius=8,
@@ -597,12 +597,12 @@ def main(page: ft.Page):
     learned_view = ft.Container(
         content=ft.Column(
             [
-                ft.Text("Р’С‹СѓС‡РµРЅРЅС‹Рµ (РїРѕРІС‚РѕСЂРµРЅРёРµ)", size=22, weight=ft.FontWeight.BOLD),
-                ft.Text("РЎР»РѕРІР°, РєРѕС‚РѕСЂС‹Рµ РІС‹ СѓР¶Рµ РЅР°РґС‘Р¶РЅРѕ РѕС‚РІРµС‚РёР»Рё РЅРµСЃРєРѕР»СЊРєРѕ СЂР°Р· РїРѕРґСЂСЏРґ. РС… РїРѕР»РµР·РЅРѕ РёРЅРѕРіРґР° РїРѕРІС‚РѕСЂСЏС‚СЊ.", size=13, color=ft.colors.ON_SURFACE_VARIANT),
+                ft.Text("Выученные (повторение)", size=22, weight=ft.FontWeight.BOLD),
+                ft.Text("Слова, которые вы уже надёжно выучили (можно повторять отдельно).", size=13, color=ft.colors.ON_SURFACE_VARIANT),
                 learned_info,
                 ft.Row([
-                    ft.FilledButton("Р—Р°РїСѓСЃС‚РёС‚СЊ РґРёРєС‚Р°РЅС‚ РїРѕ РІС‹СѓС‡РµРЅРЅС‹Рј", icon=ft.icons.PLAY_ARROW, on_click=start_learned_review),
-                    ft.OutlinedButton("Р’РµСЂРЅСѓС‚СЊСЃСЏ Рє РѕСЃРЅРѕРІРЅРѕРјСѓ СЂРµР¶РёРјСѓ", icon=ft.icons.SCHOOL, on_click=back_to_main_mode),
+                    ft.FilledButton("Запустить диктант по выученным", icon=ft.icons.PLAY_ARROW, on_click=start_learned_review),
+                    ft.OutlinedButton("Вернуться к основному режиму", icon=ft.icons.SCHOOL, on_click=back_to_main_mode),
                 ], wrap=True, spacing=8),
                 ft.Divider(),
                 learned_list,
@@ -617,58 +617,68 @@ def main(page: ft.Page):
 
     # ---- SYNC / SHARE TAB ----
     share_code_field = ft.TextField(
-        label="РљРѕРґ РЅР°Р±РѕСЂР° (РґР»СЏ РїРµСЂРµРґР°С‡Рё РјРµР¶РґСѓ СѓСЃС‚СЂРѕР№СЃС‚РІР°РјРё)",
+        label="Код набора (для передачи между устройствами)",
         multiline=True,
         min_lines=4,
         max_lines=8,
         read_only=False,
-        hint_text="РќР°Р¶РјРё В«РЎРіРµРЅРµСЂРёСЂРѕРІР°С‚СЊ РєРѕРґВ», СЃРєРѕРїРёСЂСѓР№ Рё РѕС‚РїСЂР°РІСЊ СЃРµР±Рµ РІ РјРµСЃСЃРµРЅРґР¶РµСЂ",
+        hint_text="Нажми «Сгенерировать код», скопируй и отправь себе в мессенджер",
     )
-    include_progress_switch = ft.Switch(label="Р’РєР»СЋС‡РёС‚СЊ РїСЂРѕРіСЂРµСЃСЃ РёР·СѓС‡РµРЅРёСЏ РІ РєРѕРґ/С„Р°Р№Р»", value=True)
+    include_progress_switch = ft.Switch(label="Включить прогресс изучения в код/файл", value=True)
 
     def generate_share_code(e=None):
         try:
             share_code_field.value = encode_share_code(deck, include_progress=include_progress_switch.value)
             page.update()
-            snack("РљРѕРґ СЃРіРµРЅРµСЂРёСЂРѕРІР°РЅ", ft.colors.GREEN)
+            snack("Код сгенерирован", ft.colors.GREEN)
         except Exception as ex:
-            snack(f"РћС€РёР±РєР° РіРµРЅРµСЂР°С†РёРё: {ex}", ft.colors.RED)
+            snack(f"Ошибка генерации: {ex}", ft.colors.RED)
 
-    def copy_share_code(e=None):
+    async def _copy_share_code_async():
         if not share_code_field.value:
             generate_share_code()
-        page.set_clipboard(share_code_field.value or "")
-        snack("РљРѕРґ СЃРєРѕРїРёСЂРѕРІР°РЅ РІ Р±СѓС„РµСЂ РѕР±РјРµРЅР°", ft.colors.GREEN)
-
-    async def paste_share_code(e=None):
-        text = None
+        code = share_code_field.value or ""
         try:
-            text = await page.get_clipboard_async()
+            await page.set_clipboard_async(code)
+        except Exception:
+            page.set_clipboard(code)
+        snack("Код скопирован в буфер обмена", ft.colors.GREEN)
+
+    def copy_share_code(e=None):
+        page.run_task(_copy_share_code_async)
+
+    async def _paste_share_code_async():
+        text_clip = None
+        try:
+            text_clip = await page.get_clipboard_async()
         except Exception:
             try:
-                text = page.get_clipboard()
+                text_clip = page.get_clipboard()
             except Exception:
-                text = None
-        if not text:
-            snack("Р‘СѓС„РµСЂ РѕР±РјРµРЅР° РїСѓСЃС‚ РёР»Рё РЅРµРґРѕСЃС‚СѓРїРµРЅ. Р’СЃС‚Р°РІСЊС‚Рµ РєРѕРґ РІСЂСѓС‡РЅСѓСЋ.", ft.colors.AMBER)
+                text_clip = None
+        if not text_clip:
+            snack("Буфер обмена пуст или недоступен. Вставьте код вручную.", ft.colors.AMBER)
             return
-        share_code_field.value = text
+        share_code_field.value = text_clip
         page.update()
-        snack("Р’СЃС‚Р°РІР»РµРЅРѕ РёР· Р±СѓС„РµСЂР° РѕР±РјРµРЅР°")
+        snack("Вставлено из буфера обмена")
+
+    def paste_share_code(e=None):
+        page.run_task(_paste_share_code_async)
 
     def import_from_code(e=None):
         code = (share_code_field.value or "").strip()
         if not code:
-            snack("Р’СЃС‚Р°РІСЊС‚Рµ РєРѕРґ РЅР°Р±РѕСЂР° РІ РїРѕР»Рµ РІС‹С€Рµ", ft.colors.RED)
+            snack("Вставьте код набора в поле выше", ft.colors.RED)
             return
         try:
             new_deck = decode_share_code(code)
             if not new_deck.words:
-                snack("Р’ РєРѕРґРµ РЅРµ РЅР°Р№РґРµРЅРѕ СЃР»РѕРІ", ft.colors.RED)
+                snack("В коде не найдено слов", ft.colors.RED)
                 return
             apply_imported_deck(new_deck)
         except Exception as ex:
-            snack(f"РќРµ СѓРґР°Р»РѕСЃСЊ РёРјРїРѕСЂС‚РёСЂРѕРІР°С‚СЊ РєРѕРґ: {ex}", ft.colors.RED)
+            snack(f"Не удалось импортировать код: {ex}", ft.colors.RED)
 
     def apply_imported_deck(new_deck: Deck):
         nonlocal deck, session
@@ -683,13 +693,13 @@ def main(page: ft.Page):
         deck_name_field.value = deck.name
         lang_term_field.value = deck.lang_term
         lang_trans_field.value = deck.lang_translation
-        answer_field.label = f"Р’РІРµРґРёС‚Рµ РїРµСЂРµРІРѕРґ ({deck.lang_term.lower()})"
+        answer_field.label = f"Введите перевод ({deck.lang_term.lower()})"
         persist()
         refresh_words_list()
         refresh_learned_list()
         refresh_training(autoplay=False)
         refresh_stats()
-        snack(f"РРјРїРѕСЂС‚РёСЂРѕРІР°РЅ РЅР°Р±РѕСЂ: {len(deck.words)} СЃР»РѕРІ", ft.colors.GREEN)
+        snack(f"Импортирован набор: {len(deck.words)} слов", ft.colors.GREEN)
 
     def on_save_file_result(e: ft.FilePickerResultEvent):
         if not e.path:
@@ -701,9 +711,9 @@ def main(page: ft.Page):
                 path = path + ".json"
             with open(path, "w", encoding="utf-8") as f:
                 f.write(data)
-            snack(f"Р¤Р°Р№Р» СЃРѕС…СЂР°РЅС‘РЅ: {path}", ft.colors.GREEN)
+            snack(f"Файл сохранён: {path}", ft.colors.GREEN)
         except Exception as ex:
-            snack(f"РћС€РёР±РєР° СЃРѕС…СЂР°РЅРµРЅРёСЏ: {ex}", ft.colors.RED)
+            snack(f"Ошибка сохранения: {ex}", ft.colors.RED)
 
     def on_open_file_result(e: ft.FilePickerResultEvent):
         if not e.files:
@@ -714,54 +724,77 @@ def main(page: ft.Page):
                 with open(f.path, "r", encoding="utf-8") as fh:
                     content = fh.read()
             else:
-                snack("РќРµ СѓРґР°Р»РѕСЃСЊ РїСЂРѕС‡РёС‚Р°С‚СЊ С„Р°Р№Р» РІ СЌС‚РѕРј СЂРµР¶РёРјРµ. РСЃРїРѕР»СЊР·СѓР№С‚Рµ РёРјРїРѕСЂС‚ С‡РµСЂРµР· РєРѕРґ/С„Р°Р№Р».", ft.colors.AMBER)
+                snack("Не удалось прочитать файл с этого устройства. Вставьте содержимое вручную.", ft.colors.AMBER)
                 return
             new_deck = import_deck_json(content)
             apply_imported_deck(new_deck)
         except Exception as ex:
-            snack(f"РћС€РёР±РєР° РёРјРїРѕСЂС‚Р°: {ex}", ft.colors.RED)
+            snack(f"Ошибка импорта: {ex}", ft.colors.RED)
 
     save_picker = ft.FilePicker(on_result=on_save_file_result)
     open_picker = ft.FilePicker(on_result=on_open_file_result)
     page.overlay.extend([save_picker, open_picker])
 
-    def export_to_file(e=None):
+    async def _export_to_file_async():
         default_name = (deck.name or "slovar").replace(" ", "_") + ".json"
-        save_picker.save_file(dialog_title="РЎРѕС…СЂР°РЅРёС‚СЊ СЃР»РѕРІР°СЂСЊ", file_name=default_name, allowed_extensions=["json", "txt"])
+        try:
+            res = save_picker.save_file(dialog_title="Экспорт словаря", file_name=default_name, allowed_extensions=["json", "txt"])
+            if hasattr(res, "__await__"):
+                await res
+        except Exception as ex:
+            snack(f"Не удалось открыть диалог сохранения: {ex}", ft.colors.RED)
+
+    def export_to_file(e=None):
+        page.run_task(_export_to_file_async)
+
+    async def _import_from_file_async():
+        try:
+            res = open_picker.pick_files(dialog_title="Импорт словаря", allowed_extensions=["json", "txt"], allow_multiple=False)
+            if hasattr(res, "__await__"):
+                await res
+        except Exception as ex:
+            snack(f"Не удалось открыть диалог выбора файла: {ex}", ft.colors.RED)
 
     def import_from_file(e=None):
-        open_picker.pick_files(dialog_title="РћС‚РєСЂС‹С‚СЊ СЃР»РѕРІР°СЂСЊ", allowed_extensions=["json", "txt"], allow_multiple=False)
+        page.run_task(_import_from_file_async)
+
+    async def _copy_plain_text_async():
+        txt = deck_to_plain_text(deck)
+        try:
+            await page.set_clipboard_async(txt)
+        except Exception:
+            page.set_clipboard(txt)
+        snack("Список слов скопирован как текст", ft.colors.GREEN)
 
     def copy_plain_text(e=None):
-        page.set_clipboard(deck_to_plain_text(deck))
-        snack("РЎРїРёСЃРѕРє СЃР»РѕРІ СЃРєРѕРїРёСЂРѕРІР°РЅ РєР°Рє С‚РµРєСЃС‚", ft.colors.GREEN)
+        page.run_task(_copy_plain_text_async)
 
     sync_view = ft.Container(
         content=ft.Column(
             [
-                ft.Text("РџРµСЂРµРґР°С‡Р° РјРµР¶РґСѓ СѓСЃС‚СЂРѕР№СЃС‚РІР°РјРё", size=22, weight=ft.FontWeight.BOLD),
+                ft.Text("Обмен между устройствами", size=22, weight=ft.FontWeight.BOLD),
                 ft.Text(
-                    "РЎР°РјС‹Р№ РїСЂРѕСЃС‚РѕР№ СЃРїРѕСЃРѕР±: СЃРіРµРЅРµСЂРёСЂРѕРІР°С‚СЊ РєРѕРґ, СЃРєРѕРїРёСЂРѕРІР°С‚СЊ РµРіРѕ Рё РѕС‚РїСЂР°РІРёС‚СЊ СЃРµР±Рµ РІ Telegram/РјРµСЃСЃРµРЅРґР¶РµСЂ. "
-                    "РќР° РґСЂСѓРіРѕРј СѓСЃС‚СЂРѕР№СЃС‚РІРµ РІСЃС‚Р°РІРёС‚СЊ РєРѕРґ Рё РЅР°Р¶Р°С‚СЊ В«РРјРїРѕСЂС‚РёСЂРѕРІР°С‚СЊВ».",
+                    "Самый простой способ: сгенерировать код, скопировать его и отправить себе в Telegram/мессенджер. "
+                    "На другом устройстве вставьте код и нажмите «Импортировать».",
                     size=13, color=ft.colors.ON_SURFACE_VARIANT,
                 ),
                 include_progress_switch,
                 ft.Row([
-                    ft.FilledButton("РЎРіРµРЅРµСЂРёСЂРѕРІР°С‚СЊ РєРѕРґ", icon=ft.icons.QR_CODE_2, on_click=generate_share_code),
-                    ft.OutlinedButton("РЎРєРѕРїРёСЂРѕРІР°С‚СЊ РєРѕРґ", icon=ft.icons.COPY, on_click=copy_share_code),
-                    ft.OutlinedButton("Р’СЃС‚Р°РІРёС‚СЊ РёР· Р±СѓС„РµСЂР°", icon=ft.icons.CONTENT_PASTE, on_click=paste_share_code),
+                    ft.FilledButton("Сгенерировать код", icon=ft.icons.QR_CODE_2, on_click=generate_share_code),
+                    ft.OutlinedButton("Скопировать код", icon=ft.icons.COPY, on_click=copy_share_code),
+                    ft.OutlinedButton("Вставить из буфера", icon=ft.icons.CONTENT_PASTE, on_click=paste_share_code),
                 ], wrap=True, spacing=8),
                 share_code_field,
                 ft.Row([
-                    ft.FilledTonalButton("РРјРїРѕСЂС‚РёСЂРѕРІР°С‚СЊ РёР· РєРѕРґР°", icon=ft.icons.DOWNLOAD, on_click=import_from_code),
+                    ft.FilledTonalButton("Импортировать из кода", icon=ft.icons.DOWNLOAD, on_click=import_from_code),
                 ], wrap=True),
                 ft.Divider(),
-                ft.Text("Р¤Р°Р№Р» (JSON)", size=16, weight=ft.FontWeight.W_600),
-                ft.Text("РЈРґРѕР±РЅРѕ РґР»СЏ СЂРµР·РµСЂРІРЅРѕР№ РєРѕРїРёРё РёР»Рё РїРµСЂРµРґР°С‡Рё С„Р°Р№Р»РѕРј.", size=13, color=ft.colors.ON_SURFACE_VARIANT),
+                ft.Text("Файл (JSON)", size=16, weight=ft.FontWeight.W_600),
+                ft.Text("Удобно для резервной копии или передачи файлом.", size=13, color=ft.colors.ON_SURFACE_VARIANT),
                 ft.Row([
-                    ft.FilledButton("Р­РєСЃРїРѕСЂС‚ РІ С„Р°Р№Р»", icon=ft.icons.SAVE_ALT, on_click=export_to_file),
-                    ft.OutlinedButton("РРјРїРѕСЂС‚ РёР· С„Р°Р№Р»Р°", icon=ft.icons.FILE_OPEN, on_click=import_from_file),
-                    ft.OutlinedButton("РЎРєРѕРїРёСЂРѕРІР°С‚СЊ РєР°Рє С‚РµРєСЃС‚", icon=ft.icons.TEXT_SNIPPET, on_click=copy_plain_text),
+                    ft.FilledButton("Экспорт в файл", icon=ft.icons.SAVE_ALT, on_click=export_to_file),
+                    ft.OutlinedButton("Импорт из файла", icon=ft.icons.FILE_OPEN, on_click=import_from_file),
+                    ft.OutlinedButton("Скопировать как текст", icon=ft.icons.TEXT_SNIPPET, on_click=copy_plain_text),
                 ], wrap=True, spacing=8),
             ],
             spacing=10,
@@ -779,28 +812,28 @@ def main(page: ft.Page):
     def refresh_stats():
         st = session.stats()
         stats_summary.value = (
-            f"РќР°Р±РѕСЂ: {deck.name}\n"
-            f"Р’СЃРµРіРѕ СЃР»РѕРІ: {st['total']}\n"
-            f"РЎС‚Р°Р±РёР»СЊРЅРѕ РІС‹СѓС‡РµРЅРѕ: {st['stable']} ({st['progress_pct']}%)\n"
-            f"Р’ РёР·СѓС‡РµРЅРёРё: {st['learning']}\n"
-            f"Р¦РµР»СЊ РєСѓСЂСЃР°: {st['target_pct']}% СЃР»РѕРІ РїРѕ {st['stable_streak']} РІРµСЂРЅС‹С… РїРѕРґСЂСЏРґ\n"
-            f"РўРµРєСѓС‰РёР№ СЂРµР¶РёРј: {mode_title()}\n"
-            f"РўРµРєСѓС‰РёР№ СЂР°СѓРЅРґ: {st['round']}"
+            f"Набор: {deck.name}\n"
+            f"Всего слов: {st['total']}\n"
+            f"Стабильно выучено: {st['stable']} ({st['progress_pct']}%)\n"
+            f"В изучении: {st['learning']}\n"
+            f"Цель курса: {st['target_pct']}% слов по {st['stable_streak']} верных подряд\n"
+            f"Текущий режим: {mode_title()}\n"
+            f"Текущий раунд: {st['round']}"
         )
         hard_words_column.controls.clear()
         hard = st["hard"]
         if not hard:
-            hard_words_column.controls.append(ft.Text("РЎР»РѕР¶РЅС‹С… СЃР»РѕРІ РїРѕРєР° РЅРµС‚ вЂ” РѕС‚Р»РёС‡РЅС‹Р№ РїСЂРѕРіСЂРµСЃСЃ!", color=ft.colors.GREEN))
+            hard_words_column.controls.append(ft.Text("Сложных слов пока нет — отличный прогресс!", color=ft.colors.GREEN))
         else:
-            hard_words_column.controls.append(ft.Text("РЎР»РѕРІР°, РєРѕС‚РѕСЂС‹Рµ С‡Р°С‰Рµ РІСЃРµРіРѕ РІС‹Р·С‹РІР°СЋС‚ РѕС€РёР±РєРё:", weight=ft.FontWeight.W_600))
+            hard_words_column.controls.append(ft.Text("Слова, которые чаще всего вызывают ошибки:", weight=ft.FontWeight.W_600))
             for w in hard:
                 hard_words_column.controls.append(
                     ft.Row([
                         ft.Text(w.term, expand=True, weight=ft.FontWeight.W_500),
                         ft.Text(w.translation, expand=True, color=ft.colors.ON_SURFACE_VARIANT),
-                        ft.Text(f"СЃРµСЂРёСЏ: {w.correct_streak}/{st['stable_streak']}", size=12),
-                        ft.Text(f"РѕС€РёР±РѕРє: {w.total_wrong}", size=12, color=ft.colors.RED_300),
-                        ft.Text(f"РІРµСЃ: {w.weight}", size=12),
+                        ft.Text(f"серия: {w.correct_streak}/{st['stable_streak']}", size=12),
+                        ft.Text(f"ошибок: {w.total_wrong}", size=12, color=ft.colors.RED_300),
+                        ft.Text(f"вес: {w.weight}", size=12),
                     ])
                 )
         page.update()
@@ -808,19 +841,19 @@ def main(page: ft.Page):
     stats_view = ft.Container(
         content=ft.Column(
             [
-                ft.Text("РЎС‚Р°С‚РёСЃС‚РёРєР°", size=22, weight=ft.FontWeight.BOLD),
+                ft.Text("Статистика", size=22, weight=ft.FontWeight.BOLD),
                 ft.Container(stats_summary, padding=12, border_radius=12, bgcolor=ft.colors.with_opacity(0.05, ft.colors.PRIMARY)),
                 ft.Divider(),
                 hard_words_column,
                 ft.Container(height=10),
-                ft.Text("РљР°Рє СЂР°Р±РѕС‚Р°РµС‚ РёРЅС‚РµСЂРІР°Р»СЊРЅРѕРµ РїРѕРІС‚РѕСЂРµРЅРёРµ", size=16, weight=ft.FontWeight.W_600),
+                ft.Text("Как работает интервальное повторение", size=16, weight=ft.FontWeight.W_600),
                 ft.Text(
-                    "вЂў Р Р°СѓРЅРґ 0 (Р·РЅР°РєРѕРјСЃС‚РІРѕ): РїРѕРєР°Р·С‹РІР°СЋС‚СЃСЏ СЂСѓСЃСЃРєРёР№ Рё РЅРµРјРµС†РєРёР№ РІР°СЂРёР°РЅС‚, Р·РІСѓС‡РёС‚ РѕР·РІСѓС‡РєР° Рё РЅСѓР¶РЅРѕ РїРµСЂРµРїРёСЃР°С‚СЊ СЃР»РѕРІРѕ.\n"
-                    "вЂў РћСЃРЅРѕРІРЅРѕР№ РґРёРєС‚Р°РЅС‚: РїРѕРєР°Р·С‹РІР°РµС‚СЃСЏ СЂСѓСЃСЃРєРёР№ РІР°СЂРёР°РЅС‚ Рё РѕР·РІСѓС‡РёРІР°РµС‚СЃСЏ; РІС‹ РІРІРѕРґРёС‚Рµ РїРµСЂРµРІРѕРґ.\n"
-                    "вЂў РњРµР»РєР°СЏ РѕС€РёР±РєР° (РѕРїРµС‡Р°С‚РєР° 1-2 Р±СѓРєРІС‹, Р°СЂС‚РёРєР»СЊ, РѕРґРЅРѕ СЃР»РѕРІРѕ РІ С„СЂР°Р·Рµ): СЃР»РѕРІРѕ РІРµСЂРЅС‘С‚СЃСЏ С‡РµСЂРµР· 1-2 СЃР»РѕРІР°.\n"
-                    "вЂў Р“СЂСѓР±Р°СЏ РѕС€РёР±РєР°: РІРµСЃ СЃР»РѕРІР° СЂР°СЃС‚С‘С‚, РѕРЅРѕ С‡Р°С‰Рµ РїРѕСЏРІР»СЏРµС‚СЃСЏ РІ СЃР»РµРґСѓСЋС‰РёС… СЂР°СѓРЅРґР°С….\n"
-                    "вЂў РЎР»РѕРІРѕ СЃС‚Р°РЅРѕРІРёС‚СЃСЏ РІС‹СѓС‡РµРЅРЅС‹Рј РїРѕСЃР»Рµ СЃРµСЂРёРё РїСЂР°РІРёР»СЊРЅС‹С… РѕС‚РІРµС‚РѕРІ РїРѕРґСЂСЏРґ, РЅРѕ РѕСЃС‚Р°С‘С‚СЃСЏ РґР»СЏ СЂСѓС‡РЅРѕРіРѕ РїРѕРІС‚РѕСЂРµРЅРёСЏ.\n"
-                    "вЂў Р¦РµР»СЊ РєСѓСЂСЃР°: РґРѕРІРµСЃС‚Рё 90% СЃР»РѕРІ РґРѕ СЃС‚Р°Р±РёР»СЊРЅРѕРіРѕ СЃРѕСЃС‚РѕСЏРЅРёСЏ.",
+                    "• Раунд 0 (знакомство): показываются русский и немецкий вариант, звучит озвучка и нужно переписать слово.\n"
+                    "• Основной диктант: показывается русский вариант и озвучивается; вы вводите перевод.\n"
+                    "• Мелкая ошибка (опечатка 1-2 буквы, артикль, одно слово в фразе): слово вернётся через 1-2 слова.\n"
+                    "• Грубая ошибка: вес слова растёт, оно чаще появляется в следующих раундах.\n"
+                    "• Слово становится выученным после серии правильных ответов подряд, но остаётся для ручного повторения.\n"
+                    "• Цель курса: довести 90% слов до стабильного состояния.",
                     size=13,
                     color=ft.colors.ON_SURFACE_VARIANT,
                 ),
@@ -854,34 +887,34 @@ def main(page: ft.Page):
         theme_btn.icon = ft.icons.DARK_MODE if page.theme_mode == ft.ThemeMode.LIGHT else ft.icons.LIGHT_MODE
         page.update()
 
-    theme_btn = ft.IconButton(ft.icons.DARK_MODE, tooltip="РџРµСЂРµРєР»СЋС‡РёС‚СЊ С‚РµРјСѓ", on_click=toggle_theme)
+    theme_btn = ft.IconButton(ft.icons.DARK_MODE, tooltip="Переключить тему", on_click=toggle_theme)
 
     views = [training_view, words_view, learned_view, sync_view, stats_view]
     body = ft.Container(content=training_view, expand=True)
 
     page.appbar = ft.AppBar(
-        title=ft.Text("Р—Р°РїРѕРјРёРЅР°Р»РєР°"),
+        title=ft.Text("Запоминалка"),
         center_title=False,
         bgcolor=ft.colors.SURFACE_CONTAINER_HIGHEST,
         actions=[
             theme_btn,
-            ft.IconButton(ft.icons.INFO_OUTLINE, tooltip="Рћ РїСЂРёР»РѕР¶РµРЅРёРё", on_click=lambda e: show_about()),
+            ft.IconButton(ft.icons.INFO_OUTLINE, tooltip="О приложении", on_click=lambda e: show_about()),
         ],
     )
 
     def show_about():
         dlg = ft.AlertDialog(
-            title=ft.Text("Р—Р°РїРѕРјРёРЅР°Р»РєР°"),
+            title=ft.Text("Запоминалка"),
             content=ft.Text(
-                "Р”РёРєС‚Р°РЅС‚ СЃР»РѕРІ СЃ РёРЅС‚РµСЂРІР°Р»СЊРЅС‹Рј РїРѕРІС‚РѕСЂРµРЅРёРµРј.\n\n"
-                "вЂў Р Р°СѓРЅРґ 0: Р·РЅР°РєРѕРјСЃС‚РІРѕ Рё РїРµСЂРµРїРёСЃРєР° (RU + DE).\n"
-                "вЂў Р”РёРєС‚Р°РЅС‚: СЂСѓСЃСЃРєРёР№ РїРѕРєР°Р·/РѕР·РІСѓС‡РєР° + РІРІРѕРґ РЅРµРјРµС†РєРѕРіРѕ.\n"
-                "вЂў РњРµР»РєРёРµ РѕС€РёР±РєРё РІРѕР·РІСЂР°С‰Р°СЋС‚СЃСЏ С‡РµСЂРµР· 1-2 СЃР»РѕРІР°.\n"
-                "вЂў Р’С‹СѓС‡РµРЅРЅС‹Рµ СЃР»РѕРІР° РјРѕР¶РЅРѕ РѕС‚РґРµР»СЊРЅРѕ РїРѕРІС‚РѕСЂСЏС‚СЊ.\n\n"
-                "Vibe Coding РїСЂРѕРµРєС‚ (СЃРґРµР»Р°РЅРѕ СЃ РїРѕРјРѕС‰СЊСЋ AI / OpenCode).",
+                "Диктант слов с интервальным повторением.\n\n"
+                "• Раунд 0: знакомство и переписка (RU + DE).\n"
+                "• Диктант: русский показ/озвучка + ввод немецкого.\n"
+                "• Мелкие ошибки возвращаются через 1-2 слова.\n"
+                "• Выученные слова можно отдельно повторять.\n\n"
+                "Vibe Coding проект (сделано с помощью AI / OpenCode).",
                 size=13,
             ),
-            actions=[ft.TextButton("Р—Р°РєСЂС‹С‚СЊ", on_click=lambda e: close_dlg())],
+            actions=[ft.TextButton("Закрыть", on_click=lambda e: close_dlg())],
         )
         def close_dlg():
             dlg.open = False
@@ -894,11 +927,11 @@ def main(page: ft.Page):
         selected_index=0,
         on_change=on_nav_change,
         destinations=[
-            ft.NavigationBarDestination(icon=ft.icons.SCHOOL_OUTLINED, selected_icon=ft.icons.SCHOOL, label="РўСЂРµРЅРёСЂРѕРІРєР°"),
-            ft.NavigationBarDestination(icon=ft.icons.LIST_ALT_OUTLINED, selected_icon=ft.icons.LIST_ALT, label="РЎР»РѕРІР°"),
-            ft.NavigationBarDestination(icon=ft.icons.TASK_ALT_OUTLINED, selected_icon=ft.icons.TASK_ALT, label="Р’С‹СѓС‡РµРЅРЅС‹Рµ"),
-            ft.NavigationBarDestination(icon=ft.icons.SYNC_ALT_OUTLINED, selected_icon=ft.icons.SYNC_ALT, label="РћР±РјРµРЅ"),
-            ft.NavigationBarDestination(icon=ft.icons.INSIGHTS_OUTLINED, selected_icon=ft.icons.INSIGHTS, label="РЎС‚Р°С‚РёСЃС‚РёРєР°"),
+            ft.NavigationBarDestination(icon=ft.icons.SCHOOL_OUTLINED, selected_icon=ft.icons.SCHOOL, label="Тренировка"),
+            ft.NavigationBarDestination(icon=ft.icons.LIST_ALT_OUTLINED, selected_icon=ft.icons.LIST_ALT, label="Слова"),
+            ft.NavigationBarDestination(icon=ft.icons.TASK_ALT_OUTLINED, selected_icon=ft.icons.TASK_ALT, label="Выученные"),
+            ft.NavigationBarDestination(icon=ft.icons.SYNC_ALT_OUTLINED, selected_icon=ft.icons.SYNC_ALT, label="Обмен"),
+            ft.NavigationBarDestination(icon=ft.icons.INSIGHTS_OUTLINED, selected_icon=ft.icons.INSIGHTS, label="Статистика"),
         ],
     )
 
